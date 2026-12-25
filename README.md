@@ -99,6 +99,7 @@ docs/ARCHITECTURE.md            Detailed design notes
 
 - Android SDK (API 34 platform, build-tools 34.0.0) and Android NDK `26.1.10909125`
 - Rust toolchain with targets `aarch64-linux-android`, `armv7-linux-androideabi`, `x86_64-linux-android`
+- `ffmpeg` on the host for `cargo test` (generates MP3 fixtures in `svara-core` tests)
 - Java 17 and Gradle 8.9 (the Android Gradle Plugin is declared as `8.7.3` in `android/app/build.gradle`; no wrapper jar is checked in)
 - `ANDROID_HOME` (default `/opt/android-sdk`) and `ANDROID_NDK_HOME` (default `$ANDROID_HOME/ndk/26.1.10909125`)
 
