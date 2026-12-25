@@ -1,0 +1,14 @@
+/target/
+**/target/
+/android/.gradle/
+/android/local.properties
+/android/app/build/
+/android/build/
+*.keystore
+*.jks
+/keystore.properties
+/dist/
+.DS_Store
+
+# Native libraries are built by scripts/build-android.sh / CI
+/android/app/src/main/jniLibs/

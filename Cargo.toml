@@ -1,0 +1,24 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/svara-core",
+    "crates/svara-audio",
+    "crates/svara-android",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+authors = ["Svara Contributors"]
+repository = "https://github.com/your-username/svara-player"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
+panic = "abort"
+
+[profile.dev]
+opt-level = 1
