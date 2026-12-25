@@ -116,12 +116,10 @@ fi
 
 if [ "$RUST_ONLY" -eq 0 ]; then
   cd "$REPO_ROOT"
-  if [ -x "$REPO_ROOT/android/gradlew" ]; then
-    gradle_cmd="$REPO_ROOT/android/gradlew"
-  elif command -v gradle >/dev/null 2>&1; then
+  if command -v gradle >/dev/null 2>&1; then
     gradle_cmd="gradle"
   else
-    die "gradle not found in PATH and android/gradlew is not present"
+    die "gradle not found in PATH (Gradle 8.9 is required by AGP 8.7.3)"
   fi
 
   if [ ! -f "$REPO_ROOT/android/local.properties" ]; then

@@ -99,7 +99,7 @@ docs/ARCHITECTURE.md            Detailed design notes
 
 - Android SDK (API 34 platform, build-tools 34.0.0) and Android NDK `26.1.10909125`
 - Rust toolchain with targets `aarch64-linux-android`, `armv7-linux-androideabi`, `x86_64-linux-android`
-- Java 17 and Gradle 8.9 (the Android Gradle Plugin is declared as `8.7.3` in `android/build.gradle`)
+- Java 17 and Gradle 8.9 (the Android Gradle Plugin is declared as `8.7.3` in `android/app/build.gradle`; no wrapper jar is checked in)
 - `ANDROID_HOME` (default `/opt/android-sdk`) and `ANDROID_NDK_HOME` (default `$ANDROID_HOME/ndk/26.1.10909125`)
 
 ### Using the build script
@@ -196,5 +196,5 @@ Host tests run on non-Android targets: `svara-audio` uses a paced in-memory sink
 - **Missing `libsvara_android.so` at runtime**: verify the `.so` was copied to `android/app/src/main/jniLibs/<abi>/` for the device ABI and that `useLegacyPackaging false` is acceptable for your minSdk (26+).
 - **Degraded YouTube Music playback**: disable ad blocking or cosmetic filters in Settings and reload the page; check the shield icon / Settings for the session blocked-request count.
 - **Counts look lower than expected**: try *Sum sources* or enable the relevant imported sources; check the unmatched queue in Settings after a rescan, or link rows manually.
-- **Gradle not found**: install Gradle 8.9 or use the bundled `android/gradlew`; `--rust-only` bypasses Gradle entirely.
+- **Gradle not found**: install Gradle 8.9 (the version required by AGP 8.7.3); `--rust-only` bypasses Gradle entirely. `scripts/build-android.sh` invokes `gradle -p android assembleDebug`.
 - **Gradle fails while compiling `~/.gradle/init.gradle`**: a malformed global init script breaks every build in that environment. Run with an isolated Gradle home, e.g. `GRADLE_USER_HOME=/tmp/svara-gradle ./scripts/build-android.sh`.
