@@ -1190,7 +1190,7 @@ mod tests {
 
     #[test]
     fn xiaomi_sample_import_converts_durations_and_timestamps() {
-        let db = include_bytes!("../tests/fixtures/xiaomi_player_sample.db");
+        let db = include_bytes!(concat!(env!("OUT_DIR"), "/xiaomi_player_sample.db"));
         let items = import_xiaomi_sqlite_bytes(db).unwrap();
         assert_eq!(items.len(), 2, "row with empty title & path skipped; folders table skipped: {items:?}");
         let first = &items[0];
@@ -1205,7 +1205,7 @@ mod tests {
         assert_eq!(first.size_bytes, 5_500_000);
         assert_eq!(first.source_track_id.as_deref(), Some("1"));
 
-        let hist_db = include_bytes!("../tests/fixtures/utf16_songs.db");
+        let hist_db = include_bytes!(concat!(env!("OUT_DIR"), "/utf16_songs.db"));
         let hist = import_xiaomi_sqlite_bytes(hist_db).unwrap();
         assert_eq!(hist.len(), 2);
         assert_eq!(hist[0].title, "春の歌🌸");
@@ -1214,7 +1214,7 @@ mod tests {
         assert_eq!(hist[0].date_added_unix, Some(1_712_345_678));
         assert_eq!(hist[1].play_count, 99);
 
-        let var_db = include_bytes!("../tests/fixtures/xiaomi_variant.db");
+        let var_db = include_bytes!(concat!(env!("OUT_DIR"), "/xiaomi_variant.db"));
         let var_items = import_xiaomi_sqlite_bytes(var_db).unwrap();
         assert_eq!(var_items.len(), 1);
         assert_eq!(var_items[0].title, "Song A");
@@ -1351,7 +1351,7 @@ mod tests {
 
     #[test]
     fn miui_official_db_join_recovers_soft_deleted_history_and_download_dates() {
-        let db = include_bytes!("../tests/fixtures/com_miui_player_official.db");
+        let db = include_bytes!(concat!(env!("OUT_DIR"), "/com_miui_player_official.db"));
         let items = import_xiaomi_sqlite_bytes(db).unwrap();
         // 5 resolved non-evicted tracks (1$1 duplicated rows merged; 9$orphan skipped) + 205 evicted rows.
         assert_eq!(items.len(), 210, "all soft-deleted history rows past the 200 active cap must be recovered");

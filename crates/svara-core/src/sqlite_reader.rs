@@ -664,7 +664,7 @@ mod tests {
 
     #[test]
     fn reads_xiaomi_sample_fixture() {
-        let bytes = include_bytes!("../tests/fixtures/xiaomi_player_sample.db");
+        let bytes = include_bytes!(concat!(env!("OUT_DIR"), "/xiaomi_player_sample.db"));
         let db = SqliteDatabase::open(bytes).expect("open sample db");
         let names = db.table_names().unwrap();
         assert!(names.contains(&"audio".to_string()));
@@ -687,7 +687,7 @@ mod tests {
 
     #[test]
     fn reads_overflow_and_multi_page_btree() {
-        let bytes = include_bytes!("../tests/fixtures/overflow_unicode.db");
+        let bytes = include_bytes!(concat!(env!("OUT_DIR"), "/overflow_unicode.db"));
         let db = SqliteDatabase::open(bytes).expect("open overflow db");
         assert_eq!(db.page_size(), 1024);
         let rows = db.read_table_rows("tracks").unwrap();
@@ -711,7 +711,7 @@ mod tests {
 
     #[test]
     fn reads_utf16_database_and_skips_constraints() {
-        let bytes = include_bytes!("../tests/fixtures/utf16_songs.db");
+        let bytes = include_bytes!(concat!(env!("OUT_DIR"), "/utf16_songs.db"));
         let db = SqliteDatabase::open(bytes).expect("open utf16 db");
         assert_eq!(db.table_names().unwrap(), vec!["play_history".to_string()]);
         let cols = db.table_columns("play_history").unwrap();
@@ -725,7 +725,7 @@ mod tests {
 
     #[test]
     fn utf16be_encoding_supported() {
-        let mut bytes = include_bytes!("../tests/fixtures/utf16_songs.db").to_vec();
+        let mut bytes = include_bytes!(concat!(env!("OUT_DIR"), "/utf16_songs.db")).to_vec();
         // Flip header encoding to UTF-16BE and convert all string text bytes is complex,
         // instead directly test decode_text on a synthetic instance.
         bytes[56] = 0;
@@ -759,7 +759,7 @@ mod tests {
     fn rejects_bad_headers_and_corrupt_data_without_panic() {
         assert!(SqliteDatabase::open(&[]).is_err());
         assert!(SqliteDatabase::open(&[0u8; 200]).is_err());
-        let mut bad_ps = include_bytes!("../tests/fixtures/xiaomi_player_sample.db").to_vec();
+        let mut bad_ps = include_bytes!(concat!(env!("OUT_DIR"), "/xiaomi_player_sample.db")).to_vec();
         bad_ps[16] = 0x07;
         bad_ps[17] = 0x00;
         assert!(SqliteDatabase::open(&bad_ps).is_err());
@@ -793,7 +793,7 @@ mod tests {
         }
 
         // Mutated valid DB bytes — must never panic
-        let fixture = include_bytes!("../tests/fixtures/xiaomi_player_sample.db");
+        let fixture = include_bytes!(concat!(env!("OUT_DIR"), "/xiaomi_player_sample.db"));
         for trial in 0..400u64 {
             let mut m = fixture.to_vec();
             let mut s = trial.wrapping_mul(6364136223846793005).wrapping_add(1);
