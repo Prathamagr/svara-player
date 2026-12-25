@@ -1,0 +1,78 @@
+name: Android CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  android:
+    name: Build Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android
+
+      - name: Cache Rust dependencies
+        uses: Swatinem/rust-cache@v2
+
+      - name: Set up Android SDK and NDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platforms;android-34 build-tools;34.0.0 ndk;26.1.10909125'
+
+      - name: Configure Android environment
+        run: |
+          echo "ANDROID_HOME=$ANDROID_SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_HOME=$ANDROID_SDK_ROOT/ndk/26.1.10909125" >> "$GITHUB_ENV"
+          echo "GRADLE_USER_HOME=$HOME/.gradle" >> "$GITHUB_ENV"
+
+      - name: Set up Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Run host tests
+        run: cargo test -p svara-core -p svara-audio -p svara-android
+
+      - name: Check Rust for Android targets
+        run: |
+          toolchain="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64"
+          for entry in \
+            "aarch64-linux-android aarch64-linux-android26-clang" \
+            "armv7-linux-androideabi armv7a-linux-androideabi26-clang" \
+            "x86_64-linux-android x86_64-linux-android26-clang"; do
+            set -- $entry
+            target="$1"
+            clang="$toolchain/bin/$2"
+            ar="$toolchain/bin/llvm-ar"
+            target_underscore="${target//-/_}"
+            target_upper="$(printf '%s' "$target_underscore" | tr '[:lower:]' '[:upper:]')"
+            export "CC_${target_underscore}=$clang"
+            export "AR_${target_underscore}=$ar"
+            export "CARGO_TARGET_${target_upper}_LINKER=$clang"
+            cargo check -p svara-android --target "$target"
+          done
+
+      - name: Build native libraries and debug APK
+        run: |
+          chmod +x scripts/build-android.sh
+          ./scripts/build-android.sh
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-debug.apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
